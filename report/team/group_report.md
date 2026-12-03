@@ -32,7 +32,7 @@ Trả lời bốn câu hỏi cho trợ lý hoàn phí LogiX-VN: có đáng chạ
 ## 5. Khó khăn và cách xử lý
 
 - Vắng buổi lab nên không có nhóm 4 người; làm một mình, tự đảm nhận cả bốn vai.
-- Nhiệm vụ C cần hai người gắn nhãn độc lập: bộ 1 tự gắn, bộ 2 do trợ lý AI gắn; ghi rõ hạn chế này trong `bang_loi.md`.
+- Nhiệm vụ C cần hai người gắn nhãn độc lập nhưng chỉ có một người: dùng một bộ nhãn do trợ lý AI gắn, không tính tỉ lệ đồng thuận; ghi rõ hạn chế này trong `bang_loi.md`.
 - Không có nhóm để duyệt chéo Gate 2a: `phieu_cham.md` để trống phần điểm, chờ coach phân công chấm bù.
 - Máy thiếu `statsmodels`: cài bằng `pip install statsmodels` rồi chạy lại `python lab13.py`.
 

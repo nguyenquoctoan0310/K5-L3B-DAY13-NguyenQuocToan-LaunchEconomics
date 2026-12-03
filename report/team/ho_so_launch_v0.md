@@ -10,7 +10,7 @@ Nhóm: NguyenQuocToan (làm cá nhân) · Lớp: L3B
 | 2 · Ba yếu tố nhạy nhất | Số ca làm lại ±51,8% · tỉ lệ xem lại ±40,7% · lương +23,1% [simulated]; giá token chỉ +5,6% | Giả lập | PM trợ lý hoàn phí |
 | 3 · So với nhân viên tự làm | Cả hệ thống 5.865 đ/yêu cầu = 0,49× của 12.000 đ [simulated]; theo loại 0,22× / 0,69× / 1,88× / 0,85× [simulated]; **bất lợi:** xem lại 100% thì 0,98–1,03× [simulated] | Giả lập | Giám đốc vận hành |
 | 4 · Chỉ số chính, chỉ số dùng, chỉ số an toàn | Trong đợt chạy thử: chính 82,83% · bỏ qua gợi ý 27,12% · mở lại 7 ngày 4,25% (phạm vi 3,97%); 10 event có trace_id | Xong, có bằng chứng | Trưởng nhóm CSKH |
-| 5 · Bảng lỗi và cách khắc phục | 20 ca: 4 người dùng · 5 hệ thống · 4 ngữ cảnh · 4 giới hạn · 3 ngầm; 5 dòng khắc phục có ngưỡng; ca 7 và 20 (báo hoàn sai, hoàn trùng) phải sửa trước pilot | Chưa (thiếu người gắn nhãn thứ hai) | Kỹ sư trưởng agent |
+| 5 · Bảng lỗi và cách khắc phục | 20 ca: 4 người dùng · 5 hệ thống · 4 ngữ cảnh · 4 giới hạn · 3 ngầm; 5 dòng khắc phục có ngưỡng; ca 7 và 20 (báo hoàn sai, hoàn trùng) phải sửa trước pilot | Chưa (một bộ nhãn do AI gắn, không có bộ độc lập thứ hai) | Kỹ sư trưởng agent |
 | 6 · Pilot plan | Chia theo nhân viên 20 + 20, mde 6 điểm, 859/nhóm, DE 6,96, m ≥ 299; **bất lợi:** power 0,64 nếu tác động thật chỉ 5 điểm; 3 luật dừng | Xong, có bằng chứng | Giám đốc vận hành |
 | 7 · Rủi ro kinh tế | Làm lại ×2 → 6.787 đ; xem lại 100% → 11.743–12.415 đ; khối lượng một nửa → +2.370 đ/việc [simulated] | Giả lập | PM trợ lý hoàn phí |
 

@@ -24,7 +24,7 @@ Toàn bộ nhiệm vụ A–E vì vắng buổi lab, không được xếp vào 
 
 ## 5. Công cụ AI đã dùng
 
-- Claude (Claude Code): gợi ý code cho `lab13.py`, soạn khung các file hồ sơ, gắn bộ nhãn thứ hai ở nhiệm vụ C (thay cho thành viên thứ hai).
+- Claude (Claude Code): gợi ý code cho `lab13.py`, soạn khung các file hồ sơ, gắn bộ nhãn duy nhất ở nhiệm vụ C (không có người gắn nhãn thứ hai).
 - Tự kiểm tra: chạy `python lab13.py`, so từng số với bảng đối chiếu trong `docs/Lab13_Huong_dan_chi_tiet_buoi_chieu.md`; kiểm `yaml.safe_load` cho `pilot_plan.yaml`; kiểm không còn từ cấm theo quy tắc 5 trong hồ sơ.
 
 ## 6. Tự đánh giá
