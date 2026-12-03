@@ -1,11 +1,9 @@
-# Báo cáo cá nhân — NguyenQuocToan-(MSSV)
-
-> Đổi tên file này thành `<MSSV>_NguyenQuocToan.md` sau khi điền MSSV.
+# Báo cáo cá nhân — NguyenQuocToan-2A202604098
 
 ## 1. Thông tin thành viên
 
 - Họ tên: Nguyễn Quốc Toàn
-- MSSV: (điền)
+- MSSV: 2A202604098
 - Email: (điền)
 - Vai trong nhóm: làm cá nhân, đảm nhận cả bốn vai (người viết code, người kiểm số, người gắn nhãn 1, người giữ hồ sơ)
 
