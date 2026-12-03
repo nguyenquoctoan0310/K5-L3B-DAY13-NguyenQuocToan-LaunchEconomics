@@ -11,7 +11,7 @@
 
 | STT | Họ tên | MSSV | Email | GitHub | Vai trò |
 | --: | ------ | ---- | ----- | ------ | ------- |
-|   1 | Nguyễn Quốc Toàn | 2A202604098 | (email) | nguyenquoctoan0310 | Cả bốn vai: viết code, kiểm số, gắn nhãn 1, giữ hồ sơ |
+|   1 | Nguyễn Quốc Toàn | 2A202604098 | nguyenquoctoan0310@gmail.com | nguyenquoctoan0310 | Cả bốn vai: viết code, kiểm số, gắn nhãn 1, giữ hồ sơ |
 
 Bốn vai của lab:
 

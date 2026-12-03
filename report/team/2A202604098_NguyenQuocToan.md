@@ -4,7 +4,7 @@
 
 - Họ tên: Nguyễn Quốc Toàn
 - MSSV: 2A202604098
-- Email: (điền)
+- Email: nguyenquoctoan0310@gmail.com
 - Vai trong nhóm: làm cá nhân, đảm nhận cả bốn vai (người viết code, người kiểm số, người gắn nhãn 1, người giữ hồ sơ)
 
 ## 2. Phần việc phụ trách
