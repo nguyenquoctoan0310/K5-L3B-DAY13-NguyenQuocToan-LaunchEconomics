@@ -2,19 +2,16 @@
 
 ## Thông tin nhóm
 
-- Tên nhóm:
-- Lớp: L3A hoặc L3B
-- Repo nhóm: `K5-L3A-DAY13-TenNhom-LaunchEconomics` (xem [SUBMISSION.md](SUBMISSION.md))
-- URL repo, nhánh nộp, commit chốt:
+- Tên nhóm: NguyenQuocToan (làm cá nhân — vắng buổi lab nên không vào nhóm 4 người)
+- Lớp: L3B
+- Repo nhóm: `K5-L3B-DAY13-NguyenQuocToan-LaunchEconomics`
+- URL repo, nhánh nộp, commit chốt: (điền URL GitHub) · `main` · (điền commit cuối)
 
 ## Thành viên
 
 | STT | Họ tên | MSSV | Email | GitHub | Vai trò |
 | --: | ------ | ---- | ----- | ------ | ------- |
-|   1 |        |      |       |        |         |
-|   2 |        |      |       |        |         |
-|   3 |        |      |       |        |         |
-|   4 |        |      |       |        |         |
+|   1 | Nguyễn Quốc Toàn | (MSSV) | (email) | nguyenquoctoan0310 | Cả bốn vai: viết code, kiểm số, gắn nhãn 1, giữ hồ sơ |
 
 Bốn vai của lab:
 
@@ -37,16 +34,17 @@ Ví dụ: `report/team/20241234_NguyenVanAn.md`.
 
 Sao chép mục dưới đây cho từng thành viên.
 
-## HoVaTen-MSSV
+## NguyenQuocToan-(MSSV)
 
 ### Phần việc phụ trách
 
--
+- Toàn bộ nhiệm vụ A–E (làm cá nhân).
 
 ### Đóng góp cụ thể
 
--
+- `src/lab13.py`: ba hàm A1, `mo_hinh`, A3, A4, bảng độ nhạy B1–B4, cỡ mẫu D1, chỉ số E1; output trong `src/ket_qua_lab13.txt`.
+- `report/team/`: bang_chi_phi.md, bang_loi.md, pilot_plan.yaml, chi_so.md, ho_so_launch_v0.md, group_report.md.
 
 ### Bằng chứng
 
--
+- `python lab13.py` in "Ba phép thử đáp án biết trước: ĐẠT"; chi phí mỗi việc thành công 4.472 đ [simulated], khớp số đối chiếu.

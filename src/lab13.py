@@ -19,17 +19,19 @@ BASELINE = 12000    # đồng cho 1 yêu cầu khi nhân viên tự làm (6 phú
 def so_lan_chay_ky_vong(p, k=None):
     """Số lần chạy trung bình cho 1 yêu cầu khi mỗi lần đúng với xác suất p.
     k = số lần chạy tối đa; k=None nghĩa là chạy lại đến khi đúng."""
-    raise NotImplementedError('VIẾT Ở ĐÂY')
+    # Lần thứ i chỉ xảy ra khi i-1 lần trước đều sai: tổng (1-p)^(i-1), i=1..k
+    return 1 / p if k is None else (1 - (1 - p) ** k) / p
 
 
 def ti_le_thanh_cong(p, k=None):
     """Xác suất yêu cầu thành công sau tối đa k lần chạy."""
-    raise NotImplementedError('VIẾT Ở ĐÂY')
+    return 1.0 if k is None else 1 - (1 - p) ** k
 
 
 def he_so_chi_phi_moi_viec_thanh_cong(p, k=None):
     """Chi phí mỗi việc thành công, tính bằng bội số của giá một lần chạy."""
-    raise NotImplementedError('VIẾT Ở ĐÂY')
+    # Tử số: số lần chạy kỳ vọng (mọi lần, kể cả lỗi); mẫu số: xác suất thành công
+    return so_lan_chay_ky_vong(p, k) / ti_le_thanh_cong(p, k)
 
 
 def kiem_tra_dap_an_biet_truoc():
@@ -50,18 +52,172 @@ def mo_hinh(runs, reqs, gia_vao=26, gia_ra=130, gia_tool=15, luong_phut=2000,
     - thanh_cong: số yêu cầu có ket_qua == 'thanh_cong'.
     - Các tham số giá/hệ số/max_lan_chay dùng cho Nhiệm vụ B (độ nhạy, giới hạn số lần chạy); giữ mặc định ở A2.
     """
-    raise NotImplementedError('VIẾT Ở ĐÂY')
+    reqs = reqs.copy()
+    runs = runs[runs['request_id'].isin(reqs['request_id'])]
+    if max_lan_chay is not None:
+        # Bỏ các lần chạy vượt giới hạn; yêu cầu cần nhiều lần hơn coi là chuyển nhân viên
+        runs = runs[runs['attempt'] <= max_lan_chay]
+        vuot = reqs['so_lan_chay'] > max_lan_chay
+        reqs.loc[vuot, 'ket_qua'] = 'chuyen_nhan_vien'
+        reqs.loc[vuot, ['phut_xem_lai_simulated', 'phut_lam_lai_simulated']] = 0
+    tien_token = runs['tokens_in'] / 1000 * gia_vao + runs['tokens_out'] / 1000 * gia_ra
+    tien_tool = runs['tool_calls'] * gia_tool
+    xem_lai = reqs['phut_xem_lai_simulated'].sum() * luong_phut * he_so_xem_lai   # simulated
+    lam_lai = reqs['phut_lam_lai_simulated'].sum() * luong_phut * he_so_lam_lai   # simulated
+    tong = tien_token.sum() + tien_tool.sum() + xem_lai + lam_lai                  # MỌI lần chạy
+    thanh_cong = int((reqs['ket_qua'] == 'thanh_cong').sum())                      # chỉ việc thành công
+    return dict(token=tien_token.sum(), tool=tien_tool.sum(),
+                chay_lai=(tien_token + tien_tool)[runs['attempt'] > 1].sum(),
+                xem_lai=xem_lai, lam_lai=lam_lai, tong=tong,
+                thanh_cong=thanh_cong, cps=tong / thanh_cong,
+                hoa_don_moi_yc=(tien_token.sum() + tien_tool.sum()) / len(reqs))
+
+
+# ---------- Nhiệm vụ D1 · Cỡ mẫu ----------
+def co_mau(p1, p2, alpha=0.05, power=0.8):
+    """Cỡ mẫu mỗi nhóm khi so hai tỉ lệ (công thức trong docs/du_lieu_va_cong_thuc.md)."""
+    from statistics import NormalDist
+    za, zb = NormalDist().inv_cdf(1 - alpha / 2), NormalDist().inv_cdf(power)
+    pb = (p1 + p2) / 2
+    return math.ceil((za * math.sqrt(2 * pb * (1 - pb))
+                      + zb * math.sqrt(p1 * (1 - p1) + p2 * (1 - p2))) ** 2 / (p2 - p1) ** 2)
+
+
+def he_so_thiet_ke(m, icc=0.02):
+    return 1 + (m - 1) * icc
+
+
+def tieu_de(t):
+    print('\n' + '=' * 72 + '\n' + t + '\n' + '=' * 72)
 
 
 if __name__ == '__main__':
     runs = pd.read_csv('logix_runs.csv')
     reqs = pd.read_csv('logix_requests.csv', keep_default_na=False)
+
+    # ---------- A1 ----------
+    tieu_de('A1 · Ba phép thử đáp án biết trước')
     kiem_tra_dap_an_biet_truoc()
+    print(f'  so_lan_chay_ky_vong(0.8, 2)              = {so_lan_chay_ky_vong(0.8, 2):.2f}')
+    print(f'  so_lan_chay_ky_vong(0.8)                 = {so_lan_chay_ky_vong(0.8):.2f}')
+    print(f'  he_so_chi_phi_moi_viec_thanh_cong(0.8,3) = {he_so_chi_phi_moi_viec_thanh_cong(0.8, 3):.2f}')
+
+    # ---------- A2 ----------
+    tieu_de('A2 · Mô hình chi phí từ trace (xem_lai, lam_lai, tong, cps: simulated)')
     ket_qua = mo_hinh(runs, reqs)
     for ten, gia_tri in ket_qua.items():
-        print(f'{ten:12s} {gia_tri:>14,.0f}')
-    # TODO CP1 · Nhiệm vụ A3: tính lại theo từng giá trị của cột loai.
-    # TODO CP2 · Nhiệm vụ B: đổi từng yếu tố, ghi vào bảng độ nhạy.
-    # TODO CP4 · Nhiệm vụ D: cỡ mẫu.
-    #   from statsmodels.stats.proportion import proportion_effectsize
-    #   from statsmodels.stats.power import NormalIndPower
+        print(f'{ten:15s} {gia_tri:>14,.1f}')
+    goc = ket_qua['cps']
+    print(f'Số lần gọi tool: {runs.tool_calls.sum():,} · phút xem lại: {reqs.phut_xem_lai_simulated.sum():,} '
+          f'· phút làm lại: {reqs.phut_lam_lai_simulated.sum():,}')
+    print(f'cps / hoá đơn mỗi yêu cầu = {goc / ket_qua["hoa_don_moi_yc"]:.1f} lần')
+    for k in ['token', 'tool', 'xem_lai', 'lam_lai']:
+        print(f'  tỉ trọng {k:8s} {ket_qua[k] / ket_qua["tong"] * 100:5.1f}%')
+    print(f'  giờ nhân viên  {(ket_qua["xem_lai"] + ket_qua["lam_lai"]) / ket_qua["tong"] * 100:5.1f}%')
+    khong_tc = (reqs.ket_qua != 'thanh_cong').sum()
+    he_thong = (ket_qua['tong'] + khong_tc * BASELINE) / len(reqs)
+    print(f'Chi phí cả hệ thống mỗi yêu cầu (cộng {khong_tc} ca nhân viên làm thay): '
+          f'{he_thong:,.0f} đ = {he_thong / BASELINE:.2f}× [simulated]')
+
+    # ---------- A3 ----------
+    tieu_de('A3 · Tách theo loại yêu cầu (cps: simulated)')
+    print(f'{"loai":10s} {"so_yc":>6s} {"ti_le_tc":>9s} {"chay/yc":>8s} {"cps":>9s} {"so_12k":>7s}')
+    for loai in ['noi_dia', 'hang_nang', 'quoc_te', 'doi_tac']:
+        r = reqs[reqs.loai == loai]
+        kq = mo_hinh(runs, r)
+        so_chay = runs.request_id.isin(r.request_id).sum()
+        print(f'{loai:10s} {len(r):6d} {kq["thanh_cong"] / len(r) * 100:8.1f}% {so_chay / len(r):8.2f} '
+              f'{kq["cps"]:9,.0f} {kq["cps"] / BASELINE:6.2f}×')
+    print('\nTỉ lệ lần chạy status=ok theo loại và attempt:')
+    m = runs.merge(reqs[['request_id', 'loai']], on='request_id')
+    m['ok'] = (m.status == 'ok').astype(float)
+    print((m.pivot_table(index='loai', columns='attempt', values='ok', aggfunc='mean') * 100).round(1))
+
+    # ---------- A4 ----------
+    tieu_de('A4 · Chi phí cố định 40 triệu/tháng, phạm vi noi_dia + hang_nang [simulated]')
+    pv = reqs[reqs.loai.isin(['noi_dia', 'hang_nang'])]
+    kq_pv = mo_hinh(runs, pv)
+    print(f'Phạm vi: {len(pv)} yêu cầu, {kq_pv["thanh_cong"]} thành công, tổng {kq_pv["tong"]:,.0f} đ, '
+          f'cps {kq_pv["cps"]:,.0f} đ')
+    for ten, khoi_luong in [('45.000 yc/tháng', 45000), ('Một nửa', 22500)]:
+        tc_thang = khoi_luong * kq_pv['thanh_cong'] / len(reqs)
+        co_dinh = 40_000_000 / tc_thang
+        tong_moi = kq_pv['cps'] + co_dinh
+        print(f'{ten:16s} việc TC/tháng {tc_thang:9,.0f}  cố định/việc {co_dinh:7,.0f}  '
+              f'cps+cố định {tong_moi:7,.0f}  = {tong_moi / BASELINE:.2f}×')
+
+    # ---------- B1 ----------
+    tieu_de('B1 · Đổi từng yếu tố (cps: simulated)')
+    kich_ban = {
+        'Giá token gấp đôi':          dict(gia_vao=52, gia_ra=260),
+        'Giá token giảm một nửa':     dict(gia_vao=13, gia_ra=65),
+        'Tỉ lệ xem lại gấp đôi':      dict(he_so_xem_lai=2),
+        'Tỉ lệ xem lại giảm một nửa': dict(he_so_xem_lai=0.5),
+        'Số ca làm lại gấp đôi':      dict(he_so_lam_lai=2),
+        'Số ca làm lại giảm một nửa': dict(he_so_lam_lai=0.5),
+        'Lương nhân viên tăng 25%':   dict(luong_phut=2500),
+        'Chỉ cho chạy tối đa 2 lần':  dict(max_lan_chay=2),
+        'Chỉ cho chạy 1 lần':         dict(max_lan_chay=1),
+    }
+    print(f'{"Gốc (A2)":28s} {goc:8,.0f}')
+    for ten, kw in kich_ban.items():
+        cps = mo_hinh(runs, reqs, **kw)['cps']
+        print(f'{ten:28s} {cps:8,.0f} {(cps / goc - 1) * 100:+6.1f}%')
+
+    # ---------- B2 ----------
+    tieu_de('B2 · Đổi một cặp: giá token ×2 và xem lại ×2')
+    cap = mo_hinh(runs, reqs, gia_vao=52, gia_ra=260, he_so_xem_lai=2)['cps']
+    print(f'cps {cap:,.0f} đ ({(cap / goc - 1) * 100:+.1f}%) [simulated]')
+
+    # ---------- B3 ----------
+    tieu_de('B3 · Giới hạn số lần chạy và chi phí cả hệ thống [simulated]')
+    for k in [1, 2, 3]:
+        kq = mo_hinh(runs, reqs, max_lan_chay=k)
+        ktc = len(reqs) - kq['thanh_cong']
+        print(f'{k} lần: tổng trợ lý {kq["tong"]:12,.0f}  không TC {ktc:4d}  '
+              f'cả hệ thống {kq["tong"] + ktc * BASELINE:12,.0f}  cps {kq["cps"]:7,.0f}')
+
+    # ---------- B4 ----------
+    tieu_de('B4 · Xem lại 100% trong phạm vi noi_dia + hang_nang [simulated]')
+    run_pv = runs[runs.request_id.isin(pv.request_id)]
+    co_ok = run_pv[run_pv.status == 'ok'].request_id.nunique()
+    so_lam_lai = (pv.ket_qua == 'lam_lai').sum()
+    tien_tt = kq_pv['token'] + kq_pv['tool']
+    tb_lam_lai = reqs[reqs.ket_qua == 'lam_lai'].phut_lam_lai_simulated.mean()
+    for nhan, phut_ll in [('9 phút/ca (đề)', 9), (f'{tb_lam_lai:.1f} phút/ca (dữ liệu)', tb_lam_lai)]:
+        tong = co_ok * 5 * LUONG_PHUT + so_lam_lai * phut_ll * LUONG_PHUT + tien_tt
+        cps = tong / kq_pv['thanh_cong']
+        # hoà vốn: phút xem lại x sao cho cps = 12.000
+        hoa_von = (BASELINE * kq_pv['thanh_cong'] - so_lam_lai * phut_ll * LUONG_PHUT - tien_tt) / (co_ok * LUONG_PHUT)
+        print(f'Làm lại {nhan}: có ok {co_ok}, làm lại {so_lam_lai}, token+tool {tien_tt:,.0f}, '
+              f'tổng {tong:,.0f}, cps {cps:,.0f} = {cps / BASELINE:.2f}×, hoà vốn xem lại ≤ {hoa_von:.1f} phút')
+
+    # ---------- D1 ----------
+    tieu_de('D1 · Cỡ mẫu (baseline 0,70; +5 điểm; alpha 0,05; power 0,8; ICC 0,02)')
+    n5 = co_mau(0.70, 0.75)
+    print(f'a) Theo yêu cầu: {n5} mỗi nhóm')
+    de75 = he_so_thiet_ke(75)
+    nb = math.ceil(n5 * de75)
+    print(f'b) Theo nhân viên m=75: DE {de75:.2f}, n {nb} → {math.ceil(nb / 75)} người/nhóm, '
+          f'tổng {2 * math.ceil(nb / 75)} > 40 nhân viên')
+    print(f'c) 20 nhân viên/nhóm: n hiệu dụng tối đa < 20/0,02 = {20 / 0.02:.0f} < {n5}')
+    print(f'd) 6 depot/nhóm: n hiệu dụng tối đa < 6/0,02 = {6 / 0.02:.0f}')
+    n6 = co_mau(0.70, 0.76)
+    m_can = math.ceil(n6 * (1 - 0.02) / (20 - n6 * 0.02))
+    print(f'e) Mức chênh 6 điểm: {n6}/nhóm; 20 người cần m ≥ {m_can} yc/người (DE {he_so_thiet_ke(m_can):.2f})')
+    from statsmodels.stats.proportion import proportion_effectsize
+    from statsmodels.stats.power import NormalIndPower
+    pw = NormalIndPower().power(effect_size=proportion_effectsize(0.75, 0.70), nobs1=n6, alpha=0.05)
+    print(f'   Power nếu tác động thật chỉ 5 điểm với n={n6}: {pw:.2f}')
+    print(f'Tỉ lệ mo_lai_trong_7_ngay: toàn mẫu {reqs.mo_lai_trong_7_ngay.mean() * 100:.2f}% '
+          f'({reqs.mo_lai_trong_7_ngay.sum()}/{len(reqs)}), phạm vi {pv.mo_lai_trong_7_ngay.mean() * 100:.2f}%')
+
+    # ---------- E1 ----------
+    tieu_de('E1 · Tính thử ba chỉ số trên 1.200 yêu cầu')
+    chinh = (reqs.dong_trong_24h == 1) & (reqs.mo_lai_trong_7_ngay == 0)
+    xem = reqs[reqs.duoc_xem_lai == 1]
+    bo_qua = xem.quyet_dinh_xem_lai.isin(['sua', 'bo'])
+    print(f'Chính  : {chinh.mean() * 100:.2f}% ({chinh.sum()}/{len(reqs)})')
+    print(f'Dùng   : {bo_qua.mean() * 100:.2f}% ({bo_qua.sum()}/{len(xem)})')
+    print(f'An toàn: {reqs.mo_lai_trong_7_ngay.mean() * 100:.2f}% ({reqs.mo_lai_trong_7_ngay.sum()}/{len(reqs)})')
+    print(f'Tỉ lệ làm lại trong phạm vi: {so_lam_lai / len(pv) * 100:.1f}% ({so_lam_lai}/{len(pv)})')
